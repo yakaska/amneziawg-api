@@ -1,18 +1,21 @@
 package api
 
 import (
-	"amneziawg-api/internal/api/handlers"
-	"amneziawg-api/internal/storage"
+	"amneziawg-api/internal/vpnclient"
+	"amneziawg-api/internal/vpnserver"
 	"net/http"
 )
 
 func addRoutes(
 	mux *http.ServeMux,
-	clientStorage storage.ClientStorage,
+	vpnClientService vpnclient.Service,
+	vpnServerService vpnserver.Service,
 ) {
-	mux.HandleFunc("POST /remote/ls", handlers.LsFolder())
-	mux.HandleFunc("GET /api/client", handlers.GetClients(clientStorage))
-	mux.HandleFunc("GET /api/client/{id}", handlers.GetClient(clientStorage))
-	mux.HandleFunc("POST /api/client", handlers.AddClient(clientStorage))
-	mux.HandleFunc("DELETE /api/client/{id}", handlers.DeleteClient(clientStorage))
+	mux.HandleFunc("GET /api/clients", vpnclient.ListVpnClients(vpnClientService))
+
+	mux.HandleFunc("GET /api/servers", vpnserver.ListVpnServers(vpnServerService))
+	mux.HandleFunc("GET /api/servers/{id}", vpnserver.GetVpnServer(vpnServerService))
+	mux.HandleFunc("POST /api/servers", vpnserver.CreateVpnServer(vpnServerService))
+	mux.HandleFunc("DELETE /api/servers/{id}", vpnserver.DeleteVpnServer(vpnServerService))
+	mux.HandleFunc("GET /api/servers/{id}/clients", vpnserver.GetVpnServerClients(vpnServerService))
 }

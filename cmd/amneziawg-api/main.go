@@ -3,7 +3,6 @@ package main
 import (
 	"amneziawg-api/internal/api"
 	"amneziawg-api/internal/database"
-	"amneziawg-api/internal/storage/postgres"
 	"context"
 	"fmt"
 	"log"
@@ -31,9 +30,7 @@ func run(ctx context.Context) error {
 	}
 	defer pool.Close()
 
-	clientStorage := postgres.NewClientStorage(pool)
-
-	srv := api.NewServer(clientStorage)
+	srv := api.NewServer(pool)
 	httpServer := &http.Server{
 		Addr:    ":8080",
 		Handler: srv,
